@@ -1829,9 +1829,12 @@
       const r = CH_ROOTS[root], q = CH_QUAL[qual];
       const base = 60 + r[2];
       const tones = q.semis.map((sm, i) => {
-        const li = (r[0] + q.steps[i]) % 7;
+        let li = (r[0] + q.steps[i]) % 7;
         const pc = (r[2] + sm) % 12;
-        const acc = ((pc - CH_NAT[li] + 18) % 12) - 6;
+        let acc = ((pc - CH_NAT[li] + 18) % 12) - 6;
+        // Für die Schüler:innen einfach halten: Eis → F, His → C, Fes → E, Ces → H
+        if (acc === 1 && (li === 2 || li === 6)) { li = (li + 1) % 7; acc = 0; }
+        else if (acc === -1 && (li === 3 || li === 0)) { li = (li + 6) % 7; acc = 0; }
         return { li, acc, pc, midi: base + sm, name: chToneName(li, acc) };
       });
       return { sym: root + q.suffix, root, qual, tones, midi: tones.map(t => t.midi), pcs: tones.map(t => t.pc), names: tones.map(t => t.name) };
@@ -2000,8 +2003,11 @@
           h += '<text x="' + ax + '" y="' + (n.y + (n.acc > 0 ? 9 : 7)) + '" font-size="28" font-weight="bold" fill="#0f172a">' + (n.acc > 0 ? '♯' : '♭') + '</text>';
         }
       });
+      // Benachbarte Töne (Sekunde) nebeneinander statt übereinander zeichnen
+      const asc = notes.slice().sort((a, b) => a.step - b.step);
+      asc.forEach((n, i) => { n.dx = (i > 0 && n.step - asc[i - 1].step === 1 && !asc[i - 1].dx) ? 22 : 0; });
       notes.forEach(n => {
-        h += '<ellipse cx="' + x + '" cy="' + n.y + '" rx="12" ry="8.5" transform="rotate(-16 ' + x + ' ' + n.y + ')" fill="#fff" stroke="#0f172a" stroke-width="2.6" />';
+        h += '<ellipse cx="' + (x + n.dx) + '" cy="' + n.y + '" rx="12" ry="8.5" transform="rotate(-16 ' + (x + n.dx) + ' ' + n.y + ')" fill="#fff" stroke="#0f172a" stroke-width="2.6" />';
       });
       return h;
     }
