@@ -1,5 +1,10 @@
 # Changelog
 
+## Version 2.7 – 17.12.2026
+- Die Auswahl «Grundtöne» bei «Akkorde» ist weg: Es sind immer alle 12 Grundtöne dabei.
+- Theorie «Umkehrungen»: Erklärtext neu formuliert.
+- Version 2.6 liegt unter `versions/v2.6/`.
+
 ## Version 2.6 – 17.12.2026
 - Neu bei «Akkorde»: **Akkordarten** frei wählbar (Dur, Moll, vermindert, übermässig, Septakkord; Standard Dur und Moll) und **Lage** frei wählbar (Grundstellung, 1. Umkehrung, 2. Umkehrung; Standard nur Grundstellung). Grundtöne: weisse Tasten oder alle 12.
 - Bei mehreren Arten oder Lagen steht in jeder Aufgabe, was gesucht wird (z. B. «Gesucht: C-Dur, 1. Umkehrung»). Bei Name → Tasten zählt der tiefste Ton, bei Töne/Notenbild → Name wählst du Grundton und Art.

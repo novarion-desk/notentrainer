@@ -205,13 +205,6 @@
                 </div>
                 <p class="text-xs text-slate-500 mt-1.5">Bei Name → Tasten zählt der tiefste Ton: Grundstellung = Grundton unten, 1. Umkehrung = Terz unten, 2. Umkehrung = Quinte unten.</p>
               </div>
-              <div>
-                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Grundtöne</label>
-                <div class="grid grid-cols-2 gap-2">
-                  <button type="button" id="start-croots-white" onclick="setChordRoots('white')" class="py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition">Weisse Tasten (C D E F G A H)</button>
-                  <button type="button" id="start-croots-all" onclick="setChordRoots('all')" class="py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition">Alle 12 Töne</button>
-                </div>
-              </div>
             </div>
 
             <!-- Antwortmodus -->
@@ -733,12 +726,12 @@
       <div id="theory-mod-6" class="theory-module hidden bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
         <div>
           <h3 class="text-lg font-bold text-slate-900">Umkehrungen</h3>
-          <p class="text-sm text-slate-700 mt-1 leading-relaxed">Bei einer <strong>Umkehrung</strong> spielst du <strong>dieselben Töne</strong>, aber ein anderer Ton liegt ganz unten. Der Akkord heisst gleich, nur klingt er etwas anders und die Hand muss weniger weit springen.</p>
+          <p class="text-sm text-slate-700 mt-1 leading-relaxed">Eine <strong>Umkehrung</strong> ist <strong>derselbe Akkord mit denselben drei Tönen</strong>. Nur liegt nicht der Grundton unten, sondern ein anderer Ton.</p>
           <ul class="text-sm text-slate-700 mt-2 leading-relaxed list-disc pl-5">
-            <li><strong>Grundstellung:</strong> der Grundton ist unten.</li>
-            <li><strong>1. Umkehrung:</strong> die Terz ist unten (der Grundton wandert nach oben).</li>
-            <li><strong>2. Umkehrung:</strong> die Quinte ist unten.</li>
+            <li><strong>1. Umkehrung:</strong> Die Terz liegt unten.</li>
+            <li><strong>2. Umkehrung:</strong> Die Quinte liegt unten.</li>
           </ul>
+          <p class="text-sm text-slate-700 mt-2 leading-relaxed">Der Akkordname bleibt gleich.</p>
         </div>
 
         <div class="space-y-2">
@@ -999,8 +992,7 @@
       mode: 'notes',           // 'notes' (Noten lesen) | 'chords' (Akkorde)
       chordTask: 'name2keys',  // name2keys | tones2name | staff2name
       chordQuals: ['dur', 'moll'],  // dur | moll | dim | aug | dom7 (mehrere)
-      chordPos: [0],                // 0 Grundstellung, 1 = 1. Umkehrung, 2 = 2. Umkehrung (mehrere)
-      chordRoots: 'white'           // white | all
+      chordPos: [0]                 // 0 Grundstellung, 1 = 1. Umkehrung, 2 = 2. Umkehrung (mehrere)
     };
 
     let state = {
@@ -1869,7 +1861,6 @@
     // Grundtöne: [Stufe des Buchstabens, Vorzeichen, Halbton 0-11]
     const CH_ROOTS = { 'C': [0, 0, 0], 'C#': [0, 1, 1], 'D': [1, 0, 2], 'Eb': [2, -1, 3], 'E': [2, 0, 4], 'F': [3, 0, 5], 'F#': [3, 1, 6], 'G': [4, 0, 7], 'Ab': [5, -1, 8], 'A': [5, 0, 9], 'Bb': [6, -1, 10], 'H': [6, 0, 11] };
     const CH_ROOT_LIST = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'H'];
-    const CH_WHITE_ROOTS = ['C', 'D', 'E', 'F', 'G', 'A', 'H'];
     const CH_QUAL = {
       dur:  { suffix: '',    semis: [0, 4, 7],     steps: [0, 2, 4],    label: 'Dur',        btn: 'Dur',        formula: '4 + 3 Halbtöne' },
       moll: { suffix: 'm',   semis: [0, 3, 7],     steps: [0, 2, 4],    label: 'Moll',       btn: 'Moll',       formula: '3 + 4 Halbtöne' },
@@ -1985,21 +1976,16 @@
       else config.chordPos.push(p);
       syncChordOptionUI();
     }
-    function setChordRoots(r) {
-      config.chordRoots = r;
-      syncChordOptionUI();
-    }
     function syncChordOptionUI() {
       chSegStyle(CH_QUAL_ORDER.map(q => 'start-cqual-' + q), config.chordQuals.map(q => 'start-cqual-' + q));
       chSegStyle(['start-cpos-0', 'start-cpos-1', 'start-cpos-2'], config.chordPos.map(p => 'start-cpos-' + p));
-      chSegStyle(['start-croots-white', 'start-croots-all'], ['start-croots-' + config.chordRoots]);
       updateStartSummary();
       renderProgressCard();
     }
     function chQualsText() { return CH_QUAL_ORDER.filter(q => config.chordQuals.indexOf(q) !== -1).map(q => CH_QUAL[q].btn).join(' + '); }
     function chPosText() { return config.chordPos.slice().sort().map(p => CH_POS_SHORT[p]).join(' + '); }
-    function chordSummary() { return chQualsText() + ' · ' + chPosText() + ' · ' + (config.chordRoots === 'all' ? 'alle 12 Grundtöne' : 'weisse Tasten'); }
-    function chordProfileKey() { return ['ak', config.chordTask, config.chordQuals.slice().sort().join('+'), config.chordPos.slice().sort().join('+'), config.chordRoots, config.duration].join('|'); }
+    function chordSummary() { return chQualsText() + ' · ' + chPosText(); }
+    function chordProfileKey() { return ['ak', config.chordTask, config.chordQuals.slice().sort().join('+'), config.chordPos.slice().sort().join('+'), config.duration].join('|'); }
 
     // Sichtbarkeit im Training (wird von applyInputVisibility aufgerufen)
     function applyChordVisibility() {
@@ -2013,7 +1999,7 @@
       buildChordInput();
     }
 
-    function chRoots() { return config.chordRoots === 'all' ? CH_ROOT_LIST : CH_WHITE_ROOTS; }
+    function chRoots() { return CH_ROOT_LIST; }
 
     function buildChordInput() {
       const cc = document.getElementById('chord-buttons-container');
@@ -2431,7 +2417,7 @@
   </script>
 <script>
 /* Feedback: öffnet das anonyme Tally-Formular (App, Version und Gerät werden mitgegeben, keine Personendaten) */
-function openAppFeedback(){var q=new URLSearchParams({app:'notentrainer',version:'2.6',geraet:(navigator.userAgent||'').slice(0,120)});window.open('https://tally.so/r/GeR9re?'+q.toString(),'_blank','noopener');}
+function openAppFeedback(){var q=new URLSearchParams({app:'notentrainer',version:'2.7',geraet:(navigator.userAgent||'').slice(0,120)});window.open('https://tally.so/r/GeR9re?'+q.toString(),'_blank','noopener');}
 
 /* ===== Zurück-Geste (Handy): ein Schritt zurück statt App schliessen ===== */
 (function(){
