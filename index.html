@@ -74,6 +74,19 @@
     .ak-card { border: 1px solid #e2e8f0; border-radius: 0.75rem; background: #f8fafc; padding: 0.6rem 0.75rem; text-align: center; }
     .piano-white.chord-sel { background-color: #a5b4fc !important; }
     .piano-black.chord-sel { background-color: #6366f1 !important; }
+    .ak-btn.on { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+    .ak-pill { display: inline-flex; align-items: center; gap: 0.35rem; border: 1px solid #e2e8f0; border-radius: 999px; background: #fff; padding: 0.2rem 0.65rem; font-size: 0.8rem; color: #334155; }
+    .ak-dot { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 50%; }
+    .ak-tap { cursor: pointer; transition: box-shadow 0.15s, transform 0.05s; }
+    .ak-tap:hover { box-shadow: 0 2px 10px rgba(79, 70, 229, 0.25); }
+    .ak-tap:active { transform: scale(0.99); }
+    .ak-bar { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.35rem; }
+    @media (min-width: 640px) { .ak-bar { grid-template-columns: repeat(12, 1fr); } }
+    .ak-wrap { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .ak-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+    @media (min-width: 640px) { .ak-cards { grid-template-columns: repeat(3, 1fr); } }
+    .ak-zoom { position: fixed; inset: 0; z-index: 60; background: rgba(15, 23, 42, 0.6); overflow: auto; padding: 0.75rem; }
+    .ak-zoom-box { max-width: 520px; margin: 0.5rem auto; background: #fff; border-radius: 1rem; border: 1px solid #e2e8f0; box-shadow: 0 10px 30px rgba(0,0,0,.25); padding: 1rem; }
   </style>
   <link rel="stylesheet" href="tailwind.css" />
 </head>
@@ -174,13 +187,30 @@
                 <p id="chord-task-hint" class="text-xs text-slate-500 mt-1.5"></p>
               </div>
               <div>
-                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Akkorde</label>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Akkordarten <span class="font-normal text-slate-400">(mehrere wählbar)</span></label>
                 <div class="grid grid-cols-3 gap-2">
-                  <button type="button" id="start-cset-songs" onclick="setChordSet('songs')" class="py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition">Lieder</button>
-                  <button type="button" id="start-cset-sev" onclick="setChordSet('sev')" class="py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition">+ Septakkorde</button>
-                  <button type="button" id="start-cset-all" onclick="setChordSet('all')" class="py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition">Alle Dur/Moll</button>
+                  <button type="button" id="start-cqual-dur" onclick="toggleChordQual('dur')" class="py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition">Dur</button>
+                  <button type="button" id="start-cqual-moll" onclick="toggleChordQual('moll')" class="py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition">Moll</button>
+                  <button type="button" id="start-cqual-dim" onclick="toggleChordQual('dim')" class="py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition">vermindert</button>
+                  <button type="button" id="start-cqual-aug" onclick="toggleChordQual('aug')" class="py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition">übermässig</button>
+                  <button type="button" id="start-cqual-dom7" onclick="toggleChordQual('dom7')" class="py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition">Septakkord</button>
                 </div>
-                <p id="chord-set-hint" class="text-xs text-slate-500 mt-1.5"></p>
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Lage <span class="font-normal text-slate-400">(mehrere wählbar)</span></label>
+                <div class="grid grid-cols-3 gap-2">
+                  <button type="button" id="start-cpos-0" onclick="toggleChordPos(0)" class="py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition">Grundstellung</button>
+                  <button type="button" id="start-cpos-1" onclick="toggleChordPos(1)" class="py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition">1. Umkehrung</button>
+                  <button type="button" id="start-cpos-2" onclick="toggleChordPos(2)" class="py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition">2. Umkehrung</button>
+                </div>
+                <p class="text-xs text-slate-500 mt-1.5">Bei Name → Tasten zählt der tiefste Ton: Grundstellung = Grundton unten, 1. Umkehrung = Terz unten, 2. Umkehrung = Quinte unten.</p>
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Grundtöne</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" id="start-croots-white" onclick="setChordRoots('white')" class="py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition">Weisse Tasten (C D E F G A H)</button>
+                  <button type="button" id="start-croots-all" onclick="setChordRoots('all')" class="py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition">Alle 12 Töne</button>
+                </div>
               </div>
             </div>
 
@@ -344,6 +374,7 @@
           <button onclick="showTheoryModule(3)" id="th-btn-3" class="th-tab-btn px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">3. Pianotastatur & das C</button>
           <button onclick="showTheoryModule(4)" id="th-btn-4" class="th-tab-btn px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">4. Halbtonschritte, Kreuz & B</button>
           <button onclick="showTheoryModule(5)" id="th-btn-5" class="th-tab-btn px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">5. Akkorde</button>
+          <button onclick="showTheoryModule(6)" id="th-btn-6" class="th-tab-btn px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">6. Umkehrungen</button>
         </div>
       </div>
 
@@ -669,42 +700,62 @@
       </div>
 
       <!-- MODUL 5: AKKORDE -->
-      <div id="theory-mod-5" class="theory-module hidden bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <div id="theory-mod-5" class="theory-module hidden bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
         <div>
-          <h3 class="text-lg font-bold text-slate-900">Akkorde: Dreiklänge und Septakkorde</h3>
-          <p class="text-sm text-slate-700 mt-1 leading-relaxed">Ein <strong>Akkord</strong> sind mehrere Töne, die zusammen erklingen. Ein <strong>Dreiklang</strong> besteht aus drei Tönen, die im Abstand einer <strong>Terz</strong> übereinander stehen (auf den Linien oder in den Zwischenräumen jeweils eine Stufe überspringen): <strong>Grundton</strong>, <strong>Terz</strong> und <strong>Quinte</strong>. Der Grundton gibt dem Akkord den Namen.</p>
+          <h3 class="text-lg font-bold text-slate-900">Akkorde: Dur, Moll, vermindert, übermässig</h3>
+          <p class="text-sm text-slate-700 mt-1 leading-relaxed">Ein <strong>Akkord</strong> sind mehrere Töne, die zusammen erklingen. Ein <strong>Dreiklang</strong> besteht aus drei Tönen im Abstand einer <strong>Terz</strong> (auf den Linien oder in den Zwischenräumen eine Stufe überspringen). Der Grundton gibt dem Akkord den Namen. Die Art (Dur, Moll …) hängt davon ab, wie viele Halbtonschritte zwischen den Tönen liegen.</p>
         </div>
 
-        <div class="grid md:grid-cols-2 gap-4">
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-            <span class="font-bold text-slate-900 text-base">Dur (hell)</span>
-            <p class="text-sm text-slate-700 leading-relaxed">Grundton, dann <strong>4 Halbtonschritte</strong> bis zur Terz (grosse Terz), dann <strong>3 Halbtonschritte</strong> bis zur Quinte.<br>Beispiel C-Dur: <strong>C – E – G</strong>. Geschrieben: <strong>C</strong></p>
-          </div>
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-            <span class="font-bold text-slate-900 text-base">Moll (dunkel)</span>
-            <p class="text-sm text-slate-700 leading-relaxed">Grundton, dann <strong>3 Halbtonschritte</strong> bis zur Terz (kleine Terz), dann <strong>4 Halbtonschritte</strong> bis zur Quinte.<br>Beispiel a-Moll: <strong>A – C – E</strong>. Geschrieben: <strong>Am</strong></p>
-          </div>
+        <div class="space-y-2">
+          <span class="text-sm font-semibold text-slate-700">Farben (gelten auf allen Seiten)</span>
+          <div id="th-legend" class="ak-wrap"></div>
         </div>
 
-        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-          <span class="font-bold text-slate-900 text-base">Septakkord (hier: der Dominantseptakkord)</span>
-          <p class="text-sm text-slate-700 leading-relaxed">Zum Dur-Dreiklang kommt ein vierter Ton dazu: die <strong>kleine Septime</strong>, 10 Halbtonschritte über dem Grundton. Beispiel E7: <strong>E – Gis – H – D</strong>. Geschrieben mit einer <strong>7</strong>.</p>
+        <div class="space-y-2">
+          <span class="text-sm font-semibold text-slate-700">Grundton wählen</span>
+          <div id="th-root-bar" class="ak-bar"></div>
         </div>
+
+        <div id="chord-theory-container" class="ak-cards"></div>
 
         <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200 space-y-1">
           <span class="font-bold text-indigo-900 text-base">So liest du den Namen</span>
           <ul class="text-sm text-indigo-900 leading-relaxed list-disc pl-5">
             <li>Nur der Buchstabe (<strong>C</strong>, <strong>F</strong>, <strong>G</strong>) heisst: Dur.</li>
             <li>Ein <strong>m</strong> dahinter (<strong>Am</strong>, <strong>Em</strong>, <strong>Hm</strong>) heisst: Moll.</li>
-            <li>Eine <strong>7</strong> dahinter (<strong>E7</strong>, <strong>G7</strong>) heisst: Septakkord.</li>
-            <li><strong>H</strong> ist unser H. Steht in einem Songtext «Bb», ist unser <strong>B</strong> (B♭) gemeint. In Akkordnamen steht <strong>#</strong> für Kreuz (z. B. F#m), <strong>b</strong> für B (z. B. Eb).</li>
+            <li><strong>dim</strong> heisst vermindert, <strong>aug</strong> heisst übermässig, eine <strong>7</strong> heisst Septakkord.</li>
+            <li><strong>H</strong> ist unser H. Steht irgendwo «Bb», ist unser <strong>B</strong> (B♭) gemeint. In Akkordnamen steht <strong>#</strong> für Kreuz (z. B. F#m), <strong>b</strong> für B (z. B. Eb).</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- MODUL 6: UMKEHRUNGEN -->
+      <div id="theory-mod-6" class="theory-module hidden bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Umkehrungen</h3>
+          <p class="text-sm text-slate-700 mt-1 leading-relaxed">Bei einer <strong>Umkehrung</strong> spielst du <strong>dieselben Töne</strong>, aber ein anderer Ton liegt ganz unten. Der Akkord heisst gleich, nur klingt er etwas anders und die Hand muss weniger weit springen.</p>
+          <ul class="text-sm text-slate-700 mt-2 leading-relaxed list-disc pl-5">
+            <li><strong>Grundstellung:</strong> der Grundton ist unten.</li>
+            <li><strong>1. Umkehrung:</strong> die Terz ist unten (der Grundton wandert nach oben).</li>
+            <li><strong>2. Umkehrung:</strong> die Quinte ist unten.</li>
           </ul>
         </div>
 
-        <div class="pt-4 border-t border-slate-200 space-y-3">
-          <h4 class="font-bold text-slate-900 text-base">Die Akkorde unserer Lieder (Tippe auf «hören»)</h4>
-          <div id="chord-theory-container" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+        <div class="space-y-2">
+          <span class="text-sm font-semibold text-slate-700">Farben</span>
+          <div id="inv-legend" class="ak-wrap"></div>
         </div>
+        <div class="space-y-2">
+          <span class="text-sm font-semibold text-slate-700">Grundton wählen</span>
+          <div id="inv-root-bar" class="ak-bar"></div>
+        </div>
+        <div class="space-y-2">
+          <span class="text-sm font-semibold text-slate-700">Akkordart wählen</span>
+          <div id="inv-qual-bar" class="ak-wrap"></div>
+        </div>
+
+        <div id="inv-container" class="ak-cards"></div>
+        <p class="text-xs text-slate-500">Tippe auf eine Karte: Du siehst sie gross, mit Noten, Klavier und «hören».</p>
       </div>
     </section>
 
@@ -801,6 +852,11 @@
     </section>
 
   </main>
+
+  <!-- ZOOM: AKKORD GROSS -->
+  <div id="chord-zoom" class="ak-zoom hidden" onclick="if(event.target===this)closeChordZoom()">
+    <div class="ak-zoom-box" id="chord-zoom-body"></div>
+  </div>
 
   <!-- MODAL: AUSWERTUNG -->
   <div id="sheet-modal" class="hidden fixed inset-0 bg-slate-900/60 z-50 overflow-auto p-3 sm:p-6">
@@ -942,7 +998,9 @@
       soundEnabled: true,
       mode: 'notes',           // 'notes' (Noten lesen) | 'chords' (Akkorde)
       chordTask: 'name2keys',  // name2keys | tones2name | staff2name
-      chordSet: 'songs'        // songs | sev | all
+      chordQuals: ['dur', 'moll'],  // dur | moll | dim | aug | dom7 (mehrere)
+      chordPos: [0],                // 0 Grundstellung, 1 = 1. Umkehrung, 2 = 2. Umkehrung (mehrere)
+      chordRoots: 'white'           // white | all
     };
 
     let state = {
@@ -1059,7 +1117,7 @@
     function updateStartSummary() {
       if (config.mode === 'chords') {
         const wl = config.wrongBehavior === 'retry' ? 'Bis richtig' : 'Sofort weiter';
-        document.getElementById('start-summary-text').textContent = `Akkorde · ${CH_TASKS[config.chordTask].label} · ${CH_SETS[config.chordSet].label} · ${wl}`;
+        document.getElementById('start-summary-text').textContent = `Akkorde · ${CH_TASKS[config.chordTask].label} · ${chordSummary()} · ${wl}`;
         return;
       }
       const clefLabel = config.clef === 'treble' ? 'Violinschlüssel' : config.clef === 'bass' ? 'Bassschlüssel' : 'Gemischt';
@@ -1724,11 +1782,11 @@
     let PROG = { n: 0, att: 0, cor: 0, best: {}, hist: [] };
     try { const x = JSON.parse(localStorage.getItem('nt-prog')); if (x && typeof x === 'object') PROG = Object.assign(PROG, x); } catch (e) {}
     function profileKey() {
-      if (config.mode === 'chords') return ['ak', config.chordTask, config.chordSet, config.duration].join('|');
+      if (config.mode === 'chords') return chordProfileKey();
       return [config.clef, config.trebleMin + '-' + config.trebleMax, config.bassMin + '-' + config.bassMax, config.accidental, config.duration].join('|');
     }
     function profileLabel() {
-      if (config.mode === 'chords') return 'Akkorde · ' + CH_TASKS[config.chordTask].label + ' · ' + CH_SETS[config.chordSet].short + ' · ' + (config.duration ? Math.round(config.duration / 60 * 10) / 10 + ' Min.' : 'ohne Zeit');
+      if (config.mode === 'chords') return 'Akkorde · ' + CH_TASKS[config.chordTask].label + ' · ' + chQualsText() + ' · ' + chPosText() + ' · ' + (config.duration ? Math.round(config.duration / 60 * 10) / 10 + ' Min.' : 'ohne Zeit');
       const cl = config.clef === 'treble' ? 'Violinschlüssel' : config.clef === 'bass' ? 'Bassschlüssel' : 'Beide Schlüssel';
       return cl + ' · ' + (config.duration ? Math.round(config.duration / 60 * 10) / 10 + ' Min.' : 'ohne Zeit');
     }
@@ -1810,11 +1868,24 @@
     const CH_NAT = [0, 2, 4, 5, 7, 9, 11];
     // Grundtöne: [Stufe des Buchstabens, Vorzeichen, Halbton 0-11]
     const CH_ROOTS = { 'C': [0, 0, 0], 'C#': [0, 1, 1], 'D': [1, 0, 2], 'Eb': [2, -1, 3], 'E': [2, 0, 4], 'F': [3, 0, 5], 'F#': [3, 1, 6], 'G': [4, 0, 7], 'Ab': [5, -1, 8], 'A': [5, 0, 9], 'Bb': [6, -1, 10], 'H': [6, 0, 11] };
+    const CH_ROOT_LIST = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'H'];
+    const CH_WHITE_ROOTS = ['C', 'D', 'E', 'F', 'G', 'A', 'H'];
     const CH_QUAL = {
-      dur:  { suffix: '',  semis: [0, 4, 7],     steps: [0, 2, 4],    label: 'Dur' },
-      moll: { suffix: 'm', semis: [0, 3, 7],     steps: [0, 2, 4],    label: 'Moll' },
-      dom7: { suffix: '7', semis: [0, 4, 7, 10], steps: [0, 2, 4, 6], label: 'Septakkord' }
+      dur:  { suffix: '',    semis: [0, 4, 7],     steps: [0, 2, 4],    label: 'Dur',        btn: 'Dur',        formula: '4 + 3 Halbtöne' },
+      moll: { suffix: 'm',   semis: [0, 3, 7],     steps: [0, 2, 4],    label: 'Moll',       btn: 'Moll',       formula: '3 + 4 Halbtöne' },
+      dim:  { suffix: 'dim', semis: [0, 3, 6],     steps: [0, 2, 4],    label: 'vermindert', btn: 'vermindert', formula: '3 + 3 Halbtöne' },
+      aug:  { suffix: 'aug', semis: [0, 4, 8],     steps: [0, 2, 4],    label: 'übermässig', btn: 'übermässig', formula: '4 + 4 Halbtöne' },
+      dom7: { suffix: '7',   semis: [0, 4, 7, 10], steps: [0, 2, 4, 6], label: 'Septakkord', btn: 'Septakkord', formula: '4 + 3 + 3 Halbtöne' }
     };
+    const CH_QUAL_ORDER = ['dur', 'moll', 'dim', 'aug', 'dom7'];
+    const CH_POS = ['Grundstellung', '1. Umkehrung', '2. Umkehrung'];
+    const CH_POS_SHORT = ['Grundstellung', '1. UK', '2. UK'];
+    const CH_ROLES = [
+      { c: '#f97316', n: 'Grundton' },
+      { c: '#3b82f6', n: 'Terz' },
+      { c: '#22c55e', n: 'Quinte' },
+      { c: '#a855f7', n: 'Septime' }
+    ];
     const CH_FLAT_NAMES = ['Ces', 'Des', 'Es', 'Fes', 'Ges', 'As', 'B'];
 
     function chToneName(li, acc) {
@@ -1825,49 +1896,57 @@
       return CH_LETTERS[li] + 'eses';
     }
 
-    function makeChord(root, qual) {
+    // Akkord in einer Lage bauen. pos: 0 Grundstellung, 1 = 1. Umkehrung, 2 = 2. Umkehrung
+    const chCache = {};
+    function makeChord(root, qual, pos) {
+      pos = pos || 0;
+      const key = root + '|' + qual + '|' + pos;
+      if (chCache[key]) return chCache[key];
       const r = CH_ROOTS[root], q = CH_QUAL[qual];
-      const base = 60 + r[2];
       const tones = q.semis.map((sm, i) => {
         let li = (r[0] + q.steps[i]) % 7;
         const pc = (r[2] + sm) % 12;
         let acc = ((pc - CH_NAT[li] + 18) % 12) - 6;
-        // Für die Schüler:innen einfach halten: Eis → F, His → C, Fes → E, Ces → H
-        if (acc === 1 && (li === 2 || li === 6)) { li = (li + 1) % 7; acc = 0; }
-        else if (acc === -1 && (li === 3 || li === 0)) { li = (li + 6) % 7; acc = 0; }
-        return { li, acc, pc, midi: base + sm, name: chToneName(li, acc) };
+        // Für die Schüler:innen einfach halten: Eis → F, His → C, Fes → E, Ces → H, keine Doppelvorzeichen
+        for (let k = 0; k < 3; k++) {
+          if ((acc === 1 && (li === 2 || li === 6)) || acc >= 2) { li = (li + 1) % 7; acc = ((pc - CH_NAT[li] + 18) % 12) - 6; }
+          else if ((acc === -1 && (li === 3 || li === 0)) || acc <= -2) { li = (li + 6) % 7; acc = ((pc - CH_NAT[li] + 18) % 12) - 6; }
+        }
+        return { role: i, li, acc, pc, midi: 60 + r[2] + sm, name: chToneName(li, acc) };
       });
-      return { sym: root + q.suffix, root, qual, tones, midi: tones.map(t => t.midi), pcs: tones.map(t => t.pc), names: tones.map(t => t.name) };
+      for (let i = 0; i < pos; i++) tones[i].midi += 12;
+      tones.sort((a, b) => a.midi - b.midi);
+      if (tones[tones.length - 1].midi > 83) tones.forEach(t => { t.midi -= 12; });
+      const c = {
+        root, qual, pos, tones,
+        sym: root + q.suffix,
+        desc: root + '-' + q.label,
+        posLabel: CH_POS[pos],
+        midi: tones.map(t => t.midi),
+        pcs: tones.map(t => t.pc),
+        names: tones.map(t => t.name)
+      };
+      chCache[key] = c;
+      return c;
     }
 
-    function chList(pairs) { return pairs.map(p => makeChord(p[0], p[1])); }
-    const CH_SONG_PAIRS = [['C', 'dur'], ['F', 'dur'], ['G', 'dur'], ['A', 'dur'], ['A', 'moll'], ['C', 'moll'], ['E', 'moll'], ['H', 'moll']];
-    const CH_SEV_PAIRS = CH_SONG_PAIRS.concat([['E', 'dom7'], ['G', 'dom7'], ['Ab', 'dom7']]);
-    const CH_ALL_PAIRS = [];
-    Object.keys(CH_ROOTS).forEach(r => CH_ALL_PAIRS.push([r, 'dur']));
-    Object.keys(CH_ROOTS).forEach(r => CH_ALL_PAIRS.push([r, 'moll']));
-    const CH_SETS = {
-      songs: { label: 'Akkorde der Lieder', short: 'Lieder', list: chList(CH_SONG_PAIRS), cols: 4, hint: 'C, F, G, A, Am, Cm, Em, Hm: die Akkorde von Himalaya, Shape of You, Havana und Hit the Road Jack.' },
-      sev:   { label: 'Lieder + Septakkorde', short: 'Lieder + Septakkorde', list: chList(CH_SEV_PAIRS), cols: 4, hint: 'Dazu die Septakkorde E7, G7 und Ab7 (aus Havana und Hit the Road Jack).' },
-      all:   { label: 'Alle Dur und Moll', short: 'Alle Dur/Moll', list: chList(CH_ALL_PAIRS), cols: 6, hint: 'Alle 12 Dur- und alle 12 Moll-Akkorde (für Fortgeschrittene).' }
-    };
     const CH_TASKS = {
-      name2keys:  { label: 'Name → Tasten', hint: 'Der Akkordname steht da. Drücke alle Töne des Akkords auf der Klaviatur (in beliebiger Oktave).' },
-      tones2name: { label: 'Töne → Name', hint: 'Drei oder vier Töne stehen da. Wähle den passenden Akkordnamen.' },
-      staff2name: { label: 'Notenbild → Name', hint: 'Der Akkord steht im Notensystem (Violinschlüssel). Wähle den passenden Akkordnamen.' }
+      name2keys:  { label: 'Name → Tasten', hint: 'Der Akkordname steht da. Drücke alle Töne des Akkords auf der Klaviatur.' },
+      tones2name: { label: 'Töne → Name', hint: 'Die Töne stehen da. Wähle Grundton und Art des Akkords.' },
+      staff2name: { label: 'Notenbild → Name', hint: 'Der Akkord steht im Notensystem (Violinschlüssel). Wähle Grundton und Art.' }
     };
-    const chordState = { cur: null, sel: [], last: null };
+    const chordState = { cur: null, sel: [], last: null, ansRoot: null, ansQual: null };
 
     function playChord(c) {
       if (!c) return;
-      c.midi.forEach(m => playMidiTone(m, 0.9, 0.6));
+      c.midi.forEach(m => playMidiTone(m, 0.9, c.midi.length > 3 ? 0.5 : 0.6));
     }
 
-    function chSegStyle(ids, activeId) {
+    function chSegStyle(ids, activeIds) {
       ids.forEach(id => {
         const btn = document.getElementById(id);
         if (!btn) return;
-        const on = id === activeId;
+        const on = activeIds.indexOf(id) !== -1;
         btn.classList.toggle('bg-indigo-600', on);
         btn.classList.toggle('text-white', on);
         btn.classList.toggle('border-indigo-600', on);
@@ -1879,7 +1958,7 @@
 
     function setMode(m) {
       config.mode = m;
-      chSegStyle(['start-mode-notes', 'start-mode-chords'], 'start-mode-' + m);
+      chSegStyle(['start-mode-notes', 'start-mode-chords'], ['start-mode-' + m]);
       const chords = m === 'chords';
       document.getElementById('chord-options').classList.toggle('hidden', !chords);
       document.getElementById('input-mode-block').classList.toggle('hidden', chords);
@@ -1889,18 +1968,38 @@
     }
     function setChordTask(t) {
       config.chordTask = t;
-      chSegStyle(['start-ctask-name2keys', 'start-ctask-tones2name', 'start-ctask-staff2name'], 'start-ctask-' + t);
+      chSegStyle(['start-ctask-name2keys', 'start-ctask-tones2name', 'start-ctask-staff2name'], ['start-ctask-' + t]);
       document.getElementById('chord-task-hint').textContent = CH_TASKS[t].hint;
       updateStartSummary();
       renderProgressCard();
     }
-    function setChordSet(k) {
-      config.chordSet = k;
-      chSegStyle(['start-cset-songs', 'start-cset-sev', 'start-cset-all'], 'start-cset-' + k);
-      document.getElementById('chord-set-hint').textContent = CH_SETS[k].hint;
+    function toggleChordQual(q) {
+      const i = config.chordQuals.indexOf(q);
+      if (i !== -1) { if (config.chordQuals.length > 1) config.chordQuals.splice(i, 1); }
+      else config.chordQuals.push(q);
+      syncChordOptionUI();
+    }
+    function toggleChordPos(p) {
+      const i = config.chordPos.indexOf(p);
+      if (i !== -1) { if (config.chordPos.length > 1) config.chordPos.splice(i, 1); }
+      else config.chordPos.push(p);
+      syncChordOptionUI();
+    }
+    function setChordRoots(r) {
+      config.chordRoots = r;
+      syncChordOptionUI();
+    }
+    function syncChordOptionUI() {
+      chSegStyle(CH_QUAL_ORDER.map(q => 'start-cqual-' + q), config.chordQuals.map(q => 'start-cqual-' + q));
+      chSegStyle(['start-cpos-0', 'start-cpos-1', 'start-cpos-2'], config.chordPos.map(p => 'start-cpos-' + p));
+      chSegStyle(['start-croots-white', 'start-croots-all'], ['start-croots-' + config.chordRoots]);
       updateStartSummary();
       renderProgressCard();
     }
+    function chQualsText() { return CH_QUAL_ORDER.filter(q => config.chordQuals.indexOf(q) !== -1).map(q => CH_QUAL[q].btn).join(' + '); }
+    function chPosText() { return config.chordPos.slice().sort().map(p => CH_POS_SHORT[p]).join(' + '); }
+    function chordSummary() { return chQualsText() + ' · ' + chPosText() + ' · ' + (config.chordRoots === 'all' ? 'alle 12 Grundtöne' : 'weisse Tasten'); }
+    function chordProfileKey() { return ['ak', config.chordTask, config.chordQuals.slice().sort().join('+'), config.chordPos.slice().sort().join('+'), config.chordRoots, config.duration].join('|'); }
 
     // Sichtbarkeit im Training (wird von applyInputVisibility aufgerufen)
     function applyChordVisibility() {
@@ -1914,28 +2013,44 @@
       buildChordInput();
     }
 
+    function chRoots() { return config.chordRoots === 'all' ? CH_ROOT_LIST : CH_WHITE_ROOTS; }
+
     function buildChordInput() {
       const cc = document.getElementById('chord-buttons-container');
+      chordState.ansRoot = null;
+      chordState.ansQual = config.chordQuals.length === 1 ? config.chordQuals[0] : null;
       if (config.chordTask === 'name2keys') {
         cc.innerHTML = '<div class="ak-panel"><span id="ak-sel"></span><button type="button" onclick="clearChordSel()" class="ak-btn" style="padding:.5rem .9rem;font-size:.85rem">Löschen</button></div>';
         updateChordSelText();
       } else {
-        const set = CH_SETS[config.chordSet];
-        cc.innerHTML = '<div class="ak-grid" style="grid-template-columns:repeat(' + set.cols + ',1fr)">' +
-          set.list.map(c => '<button type="button" class="ak-btn" onclick="onChordName(\'' + c.sym + '\', this)">' + c.sym + '</button>').join('') + '</div>';
+        const roots = chRoots();
+        let h = '<div class="text-xs font-medium text-slate-500" style="margin-bottom:.35rem">Grundton' + (config.chordQuals.length > 1 ? ' und Art' : '') + '</div>';
+        h += '<div id="ak-roots" class="ak-grid" style="grid-template-columns:repeat(' + (roots.length > 7 ? 6 : 7) + ',1fr)">' +
+          roots.map(r => '<button type="button" class="ak-btn" data-r="' + r + '" onclick="onAnsRoot(\'' + r + '\')">' + r + '</button>').join('') + '</div>';
+        if (config.chordQuals.length > 1) {
+          const qs = CH_QUAL_ORDER.filter(q => config.chordQuals.indexOf(q) !== -1);
+          h += '<div id="ak-quals" class="ak-grid" style="margin-top:.5rem;grid-template-columns:repeat(' + (qs.length > 3 ? 3 : qs.length) + ',1fr)">' +
+            qs.map(q => '<button type="button" class="ak-btn" style="font-size:.95rem" data-q="' + q + '" onclick="onAnsQual(\'' + q + '\')">' + CH_QUAL[q].btn + '</button>').join('') + '</div>';
+        }
+        cc.innerHTML = h;
       }
+    }
+
+    function paintAnswer() {
+      document.querySelectorAll('#ak-roots [data-r]').forEach(b => b.classList.toggle('on', b.dataset.r === chordState.ansRoot));
+      document.querySelectorAll('#ak-quals [data-q]').forEach(b => b.classList.toggle('on', b.dataset.q === chordState.ansQual));
     }
 
     const CH_PC_NAMES = ['C', 'Cis', 'D', 'Es', 'E', 'F', 'Fis', 'G', 'As', 'A', 'B', 'H'];
     function updateChordSelText() {
       const el = document.getElementById('ak-sel');
       if (!el || !chordState.cur) return;
-      const names = chordState.sel.map(pc => CH_PC_NAMES[pc]);
-      el.innerHTML = 'Gewählt (' + chordState.sel.length + ' von ' + chordState.cur.pcs.length + '): <strong>' + (names.length ? names.join(' – ') : '–') + '</strong>';
+      const names = chordState.sel.slice().sort((a, b) => a - b).map(m => CH_PC_NAMES[m % 12]);
+      el.innerHTML = 'Gewählt (' + chordState.sel.length + ' von ' + chordState.cur.midi.length + '): <strong>' + (names.length ? names.join(' – ') : '–') + '</strong>';
     }
     function paintChordKeys() {
       document.querySelectorAll('#piano-wrapper [data-midi]').forEach(b => {
-        b.classList.toggle('chord-sel', chordState.sel.indexOf(+b.dataset.midi % 12) !== -1);
+        b.classList.toggle('chord-sel', chordState.sel.indexOf(+b.dataset.midi) !== -1);
       });
     }
     function clearChordSel() {
@@ -1944,25 +2059,37 @@
       updateChordSelText();
     }
 
+    function chordPool() {
+      const out = [];
+      chRoots().forEach(r => config.chordQuals.forEach(q => config.chordPos.forEach(p => out.push(makeChord(r, q, p)))));
+      return out;
+    }
+
     function generateNextChord() {
-      const list = CH_SETS[config.chordSet].list;
+      const list = chordPool();
       let c, k = 0;
-      do { c = list[Math.floor(Math.random() * list.length)]; k++; } while (list.length > 1 && c.sym === chordState.last && k < 30);
-      chordState.last = c.sym;
+      do { c = list[Math.floor(Math.random() * list.length)]; k++; } while (list.length > 1 && c.sym + c.pos === chordState.last && k < 40);
+      chordState.last = c.sym + c.pos;
       chordState.cur = c;
       chordState.sel = [];
+      chordState.ansRoot = null;
+      chordState.ansQual = config.chordQuals.length === 1 ? config.chordQuals[0] : null;
       state.currentNote = null;
 
+      const multi = config.chordQuals.length > 1 || config.chordPos.length > 1;
       document.getElementById('badge-clef').textContent = 'Akkorde · ' + CH_TASKS[config.chordTask].label;
       const svg = document.getElementById('staff-svg');
       if (config.chordTask === 'name2keys') {
-        svg.innerHTML = '<text x="180" y="112" font-size="84" font-weight="800" text-anchor="middle" fill="#0f172a">' + c.sym + '</text>' +
-          '<text x="180" y="158" font-size="15" text-anchor="middle" fill="#64748b">Drücke die ' + c.pcs.length + ' Töne des Akkords</text>';
+        svg.innerHTML = '<text x="180" y="100" font-size="80" font-weight="800" text-anchor="middle" fill="#0f172a">' + c.sym + '</text>' +
+          (multi
+            ? '<text x="180" y="136" font-size="17" font-weight="700" text-anchor="middle" fill="#4338ca">Gesucht: ' + c.desc + '</text><text x="180" y="160" font-size="17" font-weight="700" text-anchor="middle" fill="#4338ca">' + c.posLabel + '</text>'
+            : '<text x="180" y="150" font-size="15" text-anchor="middle" fill="#64748b">Drücke die ' + c.midi.length + ' Töne (' + c.posLabel + ')</text>');
         paintChordKeys();
         updateChordSelText();
       } else if (config.chordTask === 'tones2name') {
-        svg.innerHTML = '<text x="180" y="108" font-size="' + (c.names.length > 3 ? 40 : 46) + '" font-weight="800" text-anchor="middle" fill="#0f172a">' + c.names.join(' – ') + '</text>' +
-          '<text x="180" y="156" font-size="15" text-anchor="middle" fill="#64748b">Welcher Akkord ist das?</text>';
+        svg.innerHTML = '<text x="180" y="100" font-size="' + (c.names.length > 3 ? 38 : 44) + '" font-weight="800" text-anchor="middle" fill="#0f172a">' + c.names.join(' – ') + '</text>' +
+          '<text x="180" y="146" font-size="16" font-weight="700" text-anchor="middle" fill="#4338ca">Gesucht: ' + (config.chordQuals.length > 1 ? 'Grundton und Art' : 'Grundton') + '</text>' +
+          (config.chordPos.length > 1 ? '<text x="180" y="168" font-size="13" text-anchor="middle" fill="#64748b">(auch Umkehrungen möglich)</text>' : '');
         playChord(c);
       } else {
         svg.innerHTML = staffChordInner(c);
@@ -1970,8 +2097,8 @@
       }
     }
 
-    // Notenbild eines Akkords (Violinschlüssel, ganze Noten)
-    function staffChordInner(c) {
+    // Notenbild eines Akkords (Violinschlüssel, ganze Noten). colored: Töne in den Farben der Akkordtöne
+    function staffChordInner(c, colored) {
       const ls = 18, top = 55, bot = top + 4 * ls;
       let h = '';
       for (let i = 0; i < 5; i++) {
@@ -1984,7 +2111,7 @@
         const nat = t.midi - t.acc;
         const oct = Math.floor(nat / 12) - 1;
         const step = oct * 7 + t.li - 29;
-        return { step, acc: t.acc, y: bot - (step - 1) * (ls / 2) };
+        return { step, acc: t.acc, role: t.role, y: bot - (step - 1) * (ls / 2) };
       });
       const ledgers = new Set();
       notes.forEach(n => {
@@ -1993,27 +2120,61 @@
       });
       ledgers.forEach(s => {
         const ly = bot - (s - 1) * (ls / 2);
-        h += '<line x1="' + (x - 22) + '" y1="' + ly + '" x2="' + (x + 22) + '" y2="' + ly + '" stroke="#0f172a" stroke-width="2" />';
+        h += '<line x1="' + (x - 24) + '" y1="' + ly + '" x2="' + (x + 46) + '" y2="' + ly + '" stroke="#0f172a" stroke-width="2" />';
       });
+      const asc = notes.slice().sort((a, b) => a.step - b.step);
+      asc.forEach((n, i) => { n.dx = (i > 0 && n.step - asc[i - 1].step === 1 && !asc[i - 1].dx) ? 22 : 0; });
       let j = 0;
       notes.slice().sort((a, b) => b.step - a.step).forEach(n => {
         if (n.acc !== 0) {
           const ax = x - 36 - (j % 2) * 20;
           j++;
-          h += '<text x="' + ax + '" y="' + (n.y + (n.acc > 0 ? 9 : 7)) + '" font-size="28" font-weight="bold" fill="#0f172a">' + (n.acc > 0 ? '♯' : '♭') + '</text>';
+          h += '<text x="' + ax + '" y="' + (n.y + (n.acc > 0 ? 9 : 7)) + '" font-size="28" font-weight="bold" fill="' + (colored ? CH_ROLES[n.role].c : '#0f172a') + '">' + (n.acc > 0 ? '♯' : '♭') + '</text>';
         }
       });
-      // Benachbarte Töne (Sekunde) nebeneinander statt übereinander zeichnen
-      const asc = notes.slice().sort((a, b) => a.step - b.step);
-      asc.forEach((n, i) => { n.dx = (i > 0 && n.step - asc[i - 1].step === 1 && !asc[i - 1].dx) ? 22 : 0; });
       notes.forEach(n => {
-        h += '<ellipse cx="' + (x + n.dx) + '" cy="' + n.y + '" rx="12" ry="8.5" transform="rotate(-16 ' + (x + n.dx) + ' ' + n.y + ')" fill="#fff" stroke="#0f172a" stroke-width="2.6" />';
+        const col = colored ? CH_ROLES[n.role].c : '#0f172a';
+        h += '<ellipse cx="' + (x + n.dx) + '" cy="' + n.y + '" rx="12" ry="8.5" transform="rotate(-16 ' + (x + n.dx) + ' ' + n.y + ')" fill="' + (colored ? col : '#fff') + '" fill-opacity="' + (colored ? '0.22' : '1') + '" stroke="' + col + '" stroke-width="2.8" />';
       });
       return h;
     }
 
+    // Mini-Klavier (SVG) mit farbigen Akkordtönen
+    function chPianoSvg(c, kw, labels) {
+      kw = kw || 22;
+      const mids = c.midi, mn = Math.min.apply(null, mids), mx = Math.max.apply(null, mids);
+      const isW = m => [0, 2, 4, 5, 7, 9, 11].indexOf(m % 12) !== -1;
+      const lo = Math.floor(mn / 12) * 12;
+      let hi = Math.max(lo + 12, mx);
+      while (!isW(hi)) hi++;
+      const whites = [];
+      for (let m = lo; m <= hi; m++) if (isW(m)) whites.push(m);
+      const W = whites.length * kw, H = Math.round(kw * 3.6), bw = kw * 0.62, bh = H * 0.62;
+      const toneOf = {};
+      c.tones.forEach(t => { toneOf[t.midi] = t; });
+      let s = '<svg viewBox="0 0 ' + W + ' ' + (H + 2) + '" style="width:100%;height:auto;display:block;max-width:' + (W * 1.6) + 'px;margin:0 auto" role="img" aria-label="Klavier">';
+      whites.forEach((m, i) => {
+        const t = toneOf[m];
+        s += '<rect x="' + (i * kw + 0.5) + '" y="0.5" width="' + (kw - 1) + '" height="' + H + '" rx="3" fill="' + (t ? CH_ROLES[t.role].c : '#fff') + '" stroke="#64748b" stroke-width="1" />';
+        if (t && labels) s += '<text x="' + (i * kw + kw / 2) + '" y="' + (H - 6) + '" font-size="' + Math.round(kw * 0.36) + '" font-weight="800" fill="#fff" text-anchor="middle">' + t.name + '</text>';
+      });
+      for (let m = lo; m <= hi; m++) {
+        if (isW(m)) continue;
+        const wi = whites.indexOf(m - 1);
+        if (wi < 0) continue;
+        const t = toneOf[m], x = (wi + 1) * kw - bw / 2;
+        s += '<rect x="' + x + '" y="0.5" width="' + bw + '" height="' + bh + '" rx="2.5" fill="' + (t ? CH_ROLES[t.role].c : '#1e293b') + '" stroke="#0f172a" stroke-width="1" />';
+        if (t && labels) s += '<text x="' + (x + bw / 2) + '" y="' + (bh - 5) + '" font-size="' + Math.round(kw * 0.3) + '" font-weight="800" fill="#fff" text-anchor="middle">' + t.name + '</text>';
+      }
+      return s + '</svg>';
+    }
+
+    function chNamesHtml(c) {
+      return c.tones.map(t => '<span style="color:' + CH_ROLES[t.role].c + ';font-weight:800">' + t.name + '</span>').join(' – ');
+    }
+
     // Antwort auswerten (gleiche Punkte, Zeit und Rückmeldung wie bei den Noten)
-    function chordResult(isCorrect, el) {
+    function chordResult(isCorrect, el, wrongMsg) {
       const answered = chordState.cur;
       state.totalAttempts++;
       const feedbackEl = document.getElementById('feedback-banner');
@@ -2038,61 +2199,130 @@
         updateStatsUI();
         if (config.wrongBehavior === 'skip') {
           generateNextChord();
-          feedbackEl.innerHTML = '<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">✗ Falsch – richtig war ' + desc + '</span>';
+          feedbackEl.innerHTML = '<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">✗ Falsch – richtig war ' + desc + ' (' + answered.posLabel + ')</span>';
           void cardEl.offsetWidth;
           cardEl.classList.add('animate-shake', 'border-rose-500', 'bg-rose-50/40');
           state.feedbackTimeout = setTimeout(() => {
             cardEl.classList.remove('border-rose-500', 'bg-rose-50/40');
             feedbackEl.innerHTML = '';
-          }, 1400);
+          }, 1600);
         } else {
           if (config.chordTask === 'name2keys') clearChordSel();
-          feedbackEl.innerHTML = '<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">✗ Falsch – nochmals versuchen</span>';
+          else { chordState.ansRoot = null; chordState.ansQual = config.chordQuals.length === 1 ? config.chordQuals[0] : null; paintAnswer(); }
+          feedbackEl.innerHTML = '<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">✗ ' + (wrongMsg || 'Falsch – nochmals versuchen') + '</span>';
           void cardEl.offsetWidth;
           cardEl.classList.add('animate-shake', 'border-rose-500', 'bg-rose-50/40');
           state.feedbackTimeout = setTimeout(() => {
             cardEl.classList.remove('border-rose-500', 'bg-rose-50/40');
-          }, 700);
+          }, 900);
         }
       }
     }
 
     function onChordKey(midi, el) {
       if (!state.isRunning || !chordState.cur || config.chordTask !== 'name2keys') return;
-      const pc = midi % 12;
-      const i = chordState.sel.indexOf(pc);
+      const i = chordState.sel.indexOf(midi);
       if (i !== -1) {
         chordState.sel.splice(i, 1);
       } else {
-        chordState.sel.push(pc);
+        chordState.sel.push(midi);
         playMidiTone(midi, 0.5, 0.8);
       }
       paintChordKeys();
       updateChordSelText();
-      if (chordState.sel.length === chordState.cur.pcs.length) {
-        const ok = chordState.cur.pcs.every(p => chordState.sel.indexOf(p) !== -1);
-        chordResult(ok, null);
+      const cur = chordState.cur;
+      if (chordState.sel.length === cur.midi.length) {
+        const pcs = chordState.sel.map(m => m % 12).sort((a, b) => a - b).join(',');
+        const want = cur.pcs.slice().sort((a, b) => a - b).join(',');
+        const bass = Math.min.apply(null, chordState.sel) % 12;
+        if (pcs !== want) chordResult(false, null);
+        else if (bass !== cur.tones[0].pc) chordResult(false, null, 'Richtige Töne, aber der tiefste Ton stimmt nicht (' + cur.posLabel + ')');
+        else chordResult(true, null);
       }
     }
 
-    function onChordName(sym, el) {
+    function onAnsRoot(r) {
       if (!state.isRunning || !chordState.cur) return;
-      chordResult(sym === chordState.cur.sym, el);
+      chordState.ansRoot = r;
+      paintAnswer();
+      checkAnswer();
+    }
+    function onAnsQual(q) {
+      if (!state.isRunning || !chordState.cur) return;
+      chordState.ansQual = q;
+      paintAnswer();
+      checkAnswer();
+    }
+    function checkAnswer() {
+      if (!chordState.ansRoot || !chordState.ansQual) return;
+      const a = makeChord(chordState.ansRoot, chordState.ansQual, 0);
+      const ok = a.pcs.slice().sort((x, y) => x - y).join(',') === chordState.cur.pcs.slice().sort((x, y) => x - y).join(',');
+      chordResult(ok, null);
     }
 
-    // Theorie: Akkorde der Lieder
-    const CH_SONGS_OF = { 'G': 'Himalaya, Shape of You', 'Hm': 'Himalaya, Shape of You', 'Em': 'Himalaya, Shape of You', 'C': 'Himalaya', 'A': 'Shape of You', 'Am': 'Havana', 'F': 'Havana', 'E7': 'Havana', 'Cm': 'Hit the Road Jack', 'Ab7': 'Hit the Road Jack', 'G7': 'Hit the Road Jack' };
-    let chTheoryList = [];
+    // ==================== THEORIE: AKKORDE UND UMKEHRUNGEN ====================
+    const thState = { root: 'C', invRoot: 'C', invQual: 'dur' };
+    const zoomState = { root: 'C', qual: 'dur', pos: 0 };
+
+    function thRootBar(sel, fn) {
+      return CH_ROOT_LIST.map(r => '<button type="button" class="ak-btn' + (r === sel ? ' on' : '') + '" style="padding:.4rem .2rem;font-size:.9rem" onclick="' + fn + '(\'' + r + '\')">' + r + '</button>').join('');
+    }
+    function setThRoot(r) { thState.root = r; renderChordTheory(); }
+    function setInvRoot(r) { thState.invRoot = r; renderChordTheory(); }
+    function setInvQual(q) { thState.invQual = q; renderChordTheory(); }
+
+    function chRoleLegend(withSeptime) {
+      return CH_ROLES.slice(0, withSeptime ? 4 : 3).map(r => '<span class="ak-pill"><span class="ak-dot" style="background:' + r.c + '"></span>' + r.n + '</span>').join('');
+    }
+
+    function chCardHtml(c, caption, prefix) {
+      return '<div class="ak-card ak-tap" onclick="openChordZoom(\'' + c.root + '\',\'' + c.qual + '\',' + c.pos + ')">' +
+        '<div style="font-size:1.15rem;font-weight:800;color:#0f172a">' + (prefix ? '<span style="font-size:.75rem;font-weight:700;color:#4f46e5;display:block">' + prefix + '</span>' : '') + c.sym + ' <span style="font-size:.75rem;font-weight:600;color:#64748b">' + c.desc.replace(c.root + '-', '') + '</span></div>' +
+        chPianoSvg(c, 14, false) +
+        '<div style="font-size:.9rem;margin-top:.3rem">' + chNamesHtml(c) + '</div>' +
+        '<div style="font-size:.7rem;color:#64748b;margin-top:.15rem">' + (caption || CH_QUAL[c.qual].formula) + '</div>' +
+        '<div style="font-size:.7rem;color:#4f46e5;margin-top:.2rem;font-weight:700">🔍 antippen: gross, mit Noten</div></div>';
+    }
+
     function renderChordTheory() {
-      const box = document.getElementById('chord-theory-container');
-      if (!box) return;
-      chTheoryList = CH_SETS.sev.list.slice().sort((a, b) => (a.qual === 'dom7') - (b.qual === 'dom7'));
-      box.innerHTML = chTheoryList.map((c, i) =>
-        '<div class="ak-card"><div style="font-size:1.5rem;font-weight:800;color:#0f172a">' + c.sym + ' <span style="font-size:.7rem;font-weight:600;color:#64748b">' + CH_QUAL[c.qual].label + '</span></div>' +
-        '<svg viewBox="30 22 300 140" style="width:100%;height:92px;display:block">' + staffChordInner(c) + '</svg>' +
-        '<div style="font-size:.85rem;font-weight:700;color:#334155">' + c.names.join(' – ') + '</div>' +
-        '<div style="font-size:.7rem;color:#64748b;margin:.15rem 0 .35rem">' + (CH_SONGS_OF[c.sym] || '') + '</div>' +
-        '<button type="button" class="ak-btn" style="padding:.35rem .8rem;font-size:.8rem" onclick="playChord(chTheoryList[' + i + '])">🔊 hören</button></div>').join('');
+      const bar = document.getElementById('th-root-bar');
+      if (!bar) return;
+      bar.innerHTML = thRootBar(thState.root, 'setThRoot');
+      document.getElementById('th-legend').innerHTML = chRoleLegend(true);
+      document.getElementById('chord-theory-container').innerHTML =
+        CH_QUAL_ORDER.map(q => chCardHtml(makeChord(thState.root, q, 0))).join('');
+      // Seite 6: Umkehrungen
+      document.getElementById('inv-root-bar').innerHTML = thRootBar(thState.invRoot, 'setInvRoot');
+      document.getElementById('inv-qual-bar').innerHTML = CH_QUAL_ORDER.map(q => '<button type="button" class="ak-btn' + (q === thState.invQual ? ' on' : '') + '" style="padding:.4rem .7rem;font-size:.9rem" onclick="setInvQual(\'' + q + '\')">' + CH_QUAL[q].btn + '</button>').join('');
+      document.getElementById('inv-legend').innerHTML = chRoleLegend(thState.invQual === 'dom7');
+      const baseNames = ['Grundton', 'Terz', 'Quinte'];
+      document.getElementById('inv-container').innerHTML = [0, 1, 2].map(p => {
+        const c = makeChord(thState.invRoot, thState.invQual, p);
+        const t = c.tones[0];
+        return chCardHtml(c, 'Unten liegt der ' + baseNames[t.role] + ': <b style="color:' + CH_ROLES[t.role].c + '">' + t.name + '</b>', c.posLabel);
+      }).join('');
+    }
+
+    function openChordZoom(root, qual, pos) {
+      zoomState.root = root; zoomState.qual = qual; zoomState.pos = pos;
+      renderChordZoom();
+      document.getElementById('chord-zoom').classList.remove('hidden');
+    }
+    function closeChordZoom() { document.getElementById('chord-zoom').classList.add('hidden'); }
+    function setZoomPos(p) { zoomState.pos = p; renderChordZoom(); }
+    function renderChordZoom() {
+      const c = makeChord(zoomState.root, zoomState.qual, zoomState.pos);
+      const maxPos = 2;
+      const baseNames = ['Grundton', 'Terz', 'Quinte', 'Septime'];
+      document.getElementById('chord-zoom-body').innerHTML =
+        '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:.5rem"><div><span style="font-size:1.9rem;font-weight:800;color:#0f172a">' + c.sym + '</span> <span style="font-size:.95rem;font-weight:700;color:#475569">' + c.desc + '</span></div>' +
+        '<button type="button" onclick="closeChordZoom()" style="font-size:1.6rem;line-height:1;color:#94a3b8;padding:.2rem .5rem" aria-label="Schliessen">✕</button></div>' +
+        '<div style="display:flex;gap:.4rem;margin:.6rem 0;flex-wrap:wrap">' + [0, 1, 2].filter(p => p <= maxPos).map(p => '<button type="button" class="ak-btn' + (p === zoomState.pos ? ' on' : '') + '" style="padding:.4rem .7rem;font-size:.85rem" onclick="setZoomPos(' + p + ')">' + CH_POS[p] + '</button>').join('') + '</div>' +
+        '<svg viewBox="30 22 300 140" style="width:100%;max-width:420px;display:block;margin:0 auto;background:#fff;border-radius:.75rem;border:1px solid #e2e8f0">' + staffChordInner(c, true) + '</svg>' +
+        '<div style="margin:.6rem 0">' + chPianoSvg(c, 34, true) + '</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;margin:.4rem 0">' + c.tones.map(t => '<span class="ak-pill" style="border-color:' + CH_ROLES[t.role].c + '"><span class="ak-dot" style="background:' + CH_ROLES[t.role].c + '"></span>' + baseNames[t.role] + ': <b>' + t.name + '</b></span>').join('') + '</div>' +
+        '<div style="text-align:center;font-size:.85rem;color:#475569;margin-bottom:.6rem">Tiefster Ton: <b style="color:' + CH_ROLES[c.tones[0].role].c + '">' + c.tones[0].name + '</b> (' + baseNames[c.tones[0].role] + ') · ' + CH_QUAL[c.qual].formula + '</div>' +
+        '<div style="text-align:center"><button type="button" class="ak-btn on" style="padding:.6rem 1.4rem" onclick="playChord(makeChord(zoomState.root,zoomState.qual,zoomState.pos))">🔊 hören</button></div>';
     }
 
     // ==================== EINSTELLUNGEN ====================
@@ -2190,7 +2420,7 @@
       setInputMode(config.inputMode);
       setMode(config.mode);
       setChordTask(config.chordTask);
-      setChordSet(config.chordSet);
+      syncChordOptionUI();
       renderChordTheory();
       renderPiano();
       renderReferenceScales();
@@ -2201,7 +2431,7 @@
   </script>
 <script>
 /* Feedback: öffnet das anonyme Tally-Formular (App, Version und Gerät werden mitgegeben, keine Personendaten) */
-function openAppFeedback(){var q=new URLSearchParams({app:'notentrainer',version:'2.5',geraet:(navigator.userAgent||'').slice(0,120)});window.open('https://tally.so/r/GeR9re?'+q.toString(),'_blank','noopener');}
+function openAppFeedback(){var q=new URLSearchParams({app:'notentrainer',version:'2.6',geraet:(navigator.userAgent||'').slice(0,120)});window.open('https://tally.so/r/GeR9re?'+q.toString(),'_blank','noopener');}
 
 /* ===== Zurück-Geste (Handy): ein Schritt zurück statt App schliessen ===== */
 (function(){

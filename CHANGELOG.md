@@ -1,5 +1,13 @@
 # Changelog
 
+## Version 2.6 – 17.12.2026
+- Neu bei «Akkorde»: **Akkordarten** frei wählbar (Dur, Moll, vermindert, übermässig, Septakkord; Standard Dur und Moll) und **Lage** frei wählbar (Grundstellung, 1. Umkehrung, 2. Umkehrung; Standard nur Grundstellung). Grundtöne: weisse Tasten oder alle 12.
+- Bei mehreren Arten oder Lagen steht in jeder Aufgabe, was gesucht wird (z. B. «Gesucht: C-Dur, 1. Umkehrung»). Bei Name → Tasten zählt der tiefste Ton, bei Töne/Notenbild → Name wählst du Grundton und Art.
+- Umkehrungen sauber im Notenbild (benachbarte Töne nebeneinander) und auf der Klaviatur. Eis, His, Fes, Ces und Doppelvorzeichen werden als F, C, E, H bzw. einfachere Töne geschrieben.
+- Theorie: Seite 5 «Akkorde» neu mit farbigem Mini-Klavier, vier Karten (Dur, Moll, vermindert, übermässig) plus Septakkord und Auswahl des Grundtons. Neue Seite 6 «Umkehrungen». Jede Karte ist antippbar und wird gross mit Noten, Klavier und «hören» gezeigt. Farben: Grundton orange, Terz blau, Quinte grün, Septime violett. Keine Songnamen mehr.
+- Die bisherige Auswahl «Lieder / + Septakkorde / Alle Dur/Moll» ist durch Arten, Lage und Grundtöne ersetzt.
+- Version 2.5 liegt unter `versions/v2.5/`.
+
 ## Version 2.5 – 17.12.2026
 - Neu: **Übungsart «Akkorde»** auf dem Startbildschirm (neben «Noten lesen»). Drei Aufgaben: **Name → Tasten** (Akkordname steht da, alle Töne auf der Klaviatur drücken), **Töne → Name** (Töne stehen da, Akkordname wählen) und **Notenbild → Name** (Akkord im Notensystem, Akkordname wählen).
 - Neu: Akkordauswahl **Lieder** (C, F, G, A, Am, Cm, Em, Hm), **+ Septakkorde** (E7, G7, Ab7) oder **Alle Dur/Moll** (24 Akkorde).
