@@ -14,7 +14,8 @@ Live-App: https://novarion-desk.github.io/notentrainer/
 
 ## Zu einer älteren Version zurück
 
-- Version 2.3: (aktuell, Hauptversion)
+- Version 2.5: (aktuell, Hauptversion)
+- Version 2.4: https://novarion-desk.github.io/notentrainer/versions/v2.4/
 - Version 2.2: https://novarion-desk.github.io/notentrainer/versions/v2.2/
 - Version 2.1: https://novarion-desk.github.io/notentrainer/versions/v2.1/
 - Version 2: https://novarion-desk.github.io/notentrainer/versions/v2/

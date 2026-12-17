@@ -1,5 +1,12 @@
 # Changelog
 
+## Version 2.5 – 17.12.2026
+- Neu: **Übungsart «Akkorde»** auf dem Startbildschirm (neben «Noten lesen»). Drei Aufgaben: **Name → Tasten** (Akkordname steht da, alle Töne auf der Klaviatur drücken), **Töne → Name** (Töne stehen da, Akkordname wählen) und **Notenbild → Name** (Akkord im Notensystem, Akkordname wählen).
+- Neu: Akkordauswahl **Lieder** (C, F, G, A, Am, Cm, Em, Hm), **+ Septakkorde** (E7, G7, Ab7) oder **Alle Dur/Moll** (24 Akkorde).
+- Neu: Theorie-Seite **5. Akkorde** (Dur, Moll, Septakkord, wie man den Namen liest) mit den Akkorden der Lieder zum Hören.
+- Punkte, Zeit, Auswertung und Bestwerte funktionieren wie bei den Noten, Bestwerte getrennt pro Aufgabe und Akkordauswahl. «Noten lesen» ist unverändert.
+- Version 2.4 liegt unter `versions/v2.4/`.
+
 ## Version 2.4 – 25.11.2026
 - Neu: **Offline nutzbar.** Die App wird beim ersten Öffnen auf dem Gerät zwischengespeichert und läuft danach auch ohne Netz. Ist Netz da, kommt immer die neueste Version.
 - Das Design (Tailwind) liegt jetzt als Datei `tailwind.css` in der App statt von `cdn.tailwindcss.com` geladen zu werden: keine Verbindung zu fremden Servern mehr, kein Ausfallrisiko. Nur der Knopf «💬 Feedback» braucht Netz.

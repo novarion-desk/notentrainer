@@ -66,6 +66,14 @@
     .animate-pop {
       animation: popIn 0.2s ease-out forwards;
     }
+    /* Akkorde */
+    .ak-grid { display: grid; gap: 0.5rem; }
+    .ak-btn { padding: 0.8rem 0.25rem; border-radius: 0.75rem; background: #f1f5f9; border: 1px solid #e2e8f0; font-weight: 700; font-size: 1.1rem; color: #1e293b; transition: background-color 0.1s; }
+    .ak-btn:hover { background: #eef2ff; }
+    .ak-panel { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; font-size: 0.95rem; color: #334155; }
+    .ak-card { border: 1px solid #e2e8f0; border-radius: 0.75rem; background: #f8fafc; padding: 0.6rem 0.75rem; text-align: center; }
+    .piano-white.chord-sel { background-color: #a5b4fc !important; }
+    .piano-black.chord-sel { background-color: #6366f1 !important; }
   </style>
   <link rel="stylesheet" href="tailwind.css" />
 </head>
@@ -145,8 +153,39 @@
               </select>
             </div>
 
-            <!-- Antwortmodus -->
+            <!-- Übungsart: Noten oder Akkorde -->
             <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">Übungsart</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="start-mode-notes" onclick="setMode('notes')" class="py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition">♩ Noten lesen</button>
+                <button type="button" id="start-mode-chords" onclick="setMode('chords')" class="py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition">🎸 Akkorde</button>
+              </div>
+            </div>
+
+            <!-- Akkord-Optionen (nur bei Übungsart Akkorde) -->
+            <div id="chord-options" class="hidden space-y-4">
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Aufgabe</label>
+                <div class="grid grid-cols-3 gap-2">
+                  <button type="button" id="start-ctask-name2keys" onclick="setChordTask('name2keys')" class="py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition">Name → Tasten</button>
+                  <button type="button" id="start-ctask-tones2name" onclick="setChordTask('tones2name')" class="py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition">Töne → Name</button>
+                  <button type="button" id="start-ctask-staff2name" onclick="setChordTask('staff2name')" class="py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition">Notenbild → Name</button>
+                </div>
+                <p id="chord-task-hint" class="text-xs text-slate-500 mt-1.5"></p>
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Akkorde</label>
+                <div class="grid grid-cols-3 gap-2">
+                  <button type="button" id="start-cset-songs" onclick="setChordSet('songs')" class="py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition">Lieder</button>
+                  <button type="button" id="start-cset-sev" onclick="setChordSet('sev')" class="py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition">+ Septakkorde</button>
+                  <button type="button" id="start-cset-all" onclick="setChordSet('all')" class="py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition">Alle Dur/Moll</button>
+                </div>
+                <p id="chord-set-hint" class="text-xs text-slate-500 mt-1.5"></p>
+              </div>
+            </div>
+
+            <!-- Antwortmodus -->
+            <div id="input-mode-block">
               <label class="block text-sm font-semibold text-slate-700 mb-1.5">Antworten mit</label>
               <div class="grid grid-cols-3 gap-2">
                 <button type="button" id="start-input-piano" onclick="setInputMode('piano')" class="py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition">
@@ -177,7 +216,7 @@
             <button type="button" onclick="startSession()" class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-base shadow-sm transition mt-2">
               ▶ Session starten
             </button>
-            <button type="button" onclick="openWorksheet()" class="w-full py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm transition">🖨 Arbeitsblatt zum Ausdrucken</button>
+            <button type="button" id="btn-worksheet" onclick="openWorksheet()" class="w-full py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm transition">🖨 Arbeitsblatt zum Ausdrucken</button>
           </div>
         </div>
       </div>
@@ -273,6 +312,9 @@
             </div>
           </div>
 
+          <!-- AKKORDE: Antwortknöpfe bzw. Auswahl-Anzeige -->
+          <div id="chord-buttons-container" class="hidden bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-2.5"></div>
+
           <!-- INTERAKTIVE KLAVIATUR -->
           <div id="input-piano-container" class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
             <div class="flex items-center justify-between mb-2">
@@ -301,6 +343,7 @@
           <button onclick="showTheoryModule(2)" id="th-btn-2" class="th-tab-btn px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">2. Eselsbrücken & Fixpunkte</button>
           <button onclick="showTheoryModule(3)" id="th-btn-3" class="th-tab-btn px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">3. Pianotastatur & das C</button>
           <button onclick="showTheoryModule(4)" id="th-btn-4" class="th-tab-btn px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">4. Halbtonschritte, Kreuz & B</button>
+          <button onclick="showTheoryModule(5)" id="th-btn-5" class="th-tab-btn px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">5. Akkorde</button>
         </div>
       </div>
 
@@ -624,6 +667,45 @@
           <div id="enharmonic-cards-container" class="space-y-4"></div>
         </div>
       </div>
+
+      <!-- MODUL 5: AKKORDE -->
+      <div id="theory-mod-5" class="theory-module hidden bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Akkorde: Dreiklänge und Septakkorde</h3>
+          <p class="text-sm text-slate-700 mt-1 leading-relaxed">Ein <strong>Akkord</strong> sind mehrere Töne, die zusammen erklingen. Ein <strong>Dreiklang</strong> besteht aus drei Tönen, die im Abstand einer <strong>Terz</strong> übereinander stehen (auf den Linien oder in den Zwischenräumen jeweils eine Stufe überspringen): <strong>Grundton</strong>, <strong>Terz</strong> und <strong>Quinte</strong>. Der Grundton gibt dem Akkord den Namen.</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <span class="font-bold text-slate-900 text-base">Dur (hell)</span>
+            <p class="text-sm text-slate-700 leading-relaxed">Grundton, dann <strong>4 Halbtonschritte</strong> bis zur Terz (grosse Terz), dann <strong>3 Halbtonschritte</strong> bis zur Quinte.<br>Beispiel C-Dur: <strong>C – E – G</strong>. Geschrieben: <strong>C</strong></p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <span class="font-bold text-slate-900 text-base">Moll (dunkel)</span>
+            <p class="text-sm text-slate-700 leading-relaxed">Grundton, dann <strong>3 Halbtonschritte</strong> bis zur Terz (kleine Terz), dann <strong>4 Halbtonschritte</strong> bis zur Quinte.<br>Beispiel a-Moll: <strong>A – C – E</strong>. Geschrieben: <strong>Am</strong></p>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <span class="font-bold text-slate-900 text-base">Septakkord (hier: der Dominantseptakkord)</span>
+          <p class="text-sm text-slate-700 leading-relaxed">Zum Dur-Dreiklang kommt ein vierter Ton dazu: die <strong>kleine Septime</strong>, 10 Halbtonschritte über dem Grundton. Beispiel E7: <strong>E – Gis – H – D</strong>. Geschrieben mit einer <strong>7</strong>.</p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200 space-y-1">
+          <span class="font-bold text-indigo-900 text-base">So liest du den Namen</span>
+          <ul class="text-sm text-indigo-900 leading-relaxed list-disc pl-5">
+            <li>Nur der Buchstabe (<strong>C</strong>, <strong>F</strong>, <strong>G</strong>) heisst: Dur.</li>
+            <li>Ein <strong>m</strong> dahinter (<strong>Am</strong>, <strong>Em</strong>, <strong>Hm</strong>) heisst: Moll.</li>
+            <li>Eine <strong>7</strong> dahinter (<strong>E7</strong>, <strong>G7</strong>) heisst: Septakkord.</li>
+            <li><strong>H</strong> ist unser H. Steht in einem Songtext «Bb», ist unser <strong>B</strong> (B♭) gemeint. In Akkordnamen steht <strong>#</strong> für Kreuz (z. B. F#m), <strong>b</strong> für B (z. B. Eb).</li>
+          </ul>
+        </div>
+
+        <div class="pt-4 border-t border-slate-200 space-y-3">
+          <h4 class="font-bold text-slate-900 text-base">Die Akkorde unserer Lieder (Tippe auf «hören»)</h4>
+          <div id="chord-theory-container" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
     </section>
 
     <!-- ==================== TAB 3: EINSTELLUNGEN ==================== -->
@@ -857,7 +939,10 @@
       bassMax: 'H3',
       duration: 60,            // Standard: 1 Minute
       inputMode: 'piano',      // Standard: Pianotasten
-      soundEnabled: true
+      soundEnabled: true,
+      mode: 'notes',           // 'notes' (Noten lesen) | 'chords' (Akkorde)
+      chordTask: 'name2keys',  // name2keys | tones2name | staff2name
+      chordSet: 'songs'        // songs | sev | all
     };
 
     let state = {
@@ -875,7 +960,7 @@
     // ==================== WEB AUDIO SYNTHESIZER ====================
     let audioCtx = null;
 
-    function playMidiTone(midiNumber, duration = 0.45) {
+    function playMidiTone(midiNumber, duration = 0.45, vol = 1) {
       if (!config.soundEnabled) return;
       try {
         if (!audioCtx) {
@@ -900,7 +985,7 @@
         gain2.gain.setValueAtTime(0.15, now);
 
         gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime(0.28, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.28 * vol, now + 0.02);
         gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
         osc1.connect(gain);
@@ -916,6 +1001,7 @@
     }
 
     function playCurrentNoteSound() {
+      if (config.mode === 'chords') { if (chordState.cur) playChord(chordState.cur); return; }
       if (state.currentNote) {
         playMidiTone(state.currentNote.midi, 0.55);
       }
@@ -971,6 +1057,11 @@
     }
 
     function updateStartSummary() {
+      if (config.mode === 'chords') {
+        const wl = config.wrongBehavior === 'retry' ? 'Bis richtig' : 'Sofort weiter';
+        document.getElementById('start-summary-text').textContent = `Akkorde · ${CH_TASKS[config.chordTask].label} · ${CH_SETS[config.chordSet].label} · ${wl}`;
+        return;
+      }
       const clefLabel = config.clef === 'treble' ? 'Violinschlüssel' : config.clef === 'bass' ? 'Bassschlüssel' : 'Gemischt';
       const rangeLabel = config.clef === 'bass' ? `${config.bassMin} – ${config.bassMax}`
         : config.clef === 'both' ? `Violin ${config.trebleMin} – ${config.trebleMax} / Bass ${config.bassMin} – ${config.bassMax}`
@@ -1064,6 +1155,7 @@
     }
 
     function generateNextNote() {
+      if (config.mode === 'chords') { generateNextChord(); return; }
       const candidate = pickNote(state.lastNoteKey);
       state.currentNote = candidate;
       state.lastNoteKey = candidate.key;
@@ -1401,7 +1493,7 @@
         html += `
           <button
             type="button"
-            onclick="onPianoKeyClick('${wn.name}', ${wn.midi}, this)"
+            onclick="onPianoKeyClick('${wn.name}', ${wn.midi}, this)" data-midi="${wn.midi}"
             class="piano-white flex-1 h-full bg-white border-r border-slate-300 last:border-r-0 rounded-b-lg flex flex-col justify-end items-center pb-2.5 focus:outline-none">
             ${showLabels ? `<span class="text-xs sm:text-sm font-bold text-slate-600">${wn.name}</span>` : ''}
           </button>
@@ -1414,7 +1506,7 @@
         html += `
           <button
             type="button"
-            onclick="onPianoKeyClick('${bn.group}', ${bn.midi}, this)"
+            onclick="onPianoKeyClick('${bn.group}', ${bn.midi}, this)" data-midi="${bn.midi}"
             style="left: ${leftPct}%; width: ${widthPct}%;"
             class="piano-black absolute top-0 h-[60%] bg-slate-900 border border-slate-700 rounded-b-md z-10 flex flex-col justify-end items-center pb-1.5 shadow-md focus:outline-none">
             ${showLabels ? `<span class="text-[9px] leading-tight text-center font-semibold text-slate-200 px-0.5">${bn.label.replace('/', '/\n')}</span>` : ''}
@@ -1427,6 +1519,10 @@
     }
 
     function onPianoKeyClick(noteGroup, midi, el) {
+      if (config.mode === 'chords') {
+        if (state.isRunning) onChordKey(midi, el); else playMidiTone(midi, 0.35);
+        return;
+      }
       // Ton in die Oktave der aktuellen Note verschieben (Klaviatur zeigt nur c' bis h'')
       let playMidi = midi;
       if (state.isRunning && state.currentNote) {
@@ -1463,6 +1559,7 @@
 
     // ==================== ANTWORTPRÜFUNG (0 MS VERZÖGERUNG) ====================
     function handleAnswer(selectedValue, fromPiano = false, triggerEl = null) {
+      if (config.mode === 'chords') return;
       if (!state.isRunning || !state.currentNote) return;
 
       const answeredNote = state.currentNote;
@@ -1584,6 +1681,7 @@
         flatRow.classList.add('hidden');
         flatRow.classList.remove('grid');
       }
+      applyChordVisibility();
     }
 
     function startSession() {
@@ -1626,9 +1724,11 @@
     let PROG = { n: 0, att: 0, cor: 0, best: {}, hist: [] };
     try { const x = JSON.parse(localStorage.getItem('nt-prog')); if (x && typeof x === 'object') PROG = Object.assign(PROG, x); } catch (e) {}
     function profileKey() {
+      if (config.mode === 'chords') return ['ak', config.chordTask, config.chordSet, config.duration].join('|');
       return [config.clef, config.trebleMin + '-' + config.trebleMax, config.bassMin + '-' + config.bassMax, config.accidental, config.duration].join('|');
     }
     function profileLabel() {
+      if (config.mode === 'chords') return 'Akkorde · ' + CH_TASKS[config.chordTask].label + ' · ' + CH_SETS[config.chordSet].short + ' · ' + (config.duration ? Math.round(config.duration / 60 * 10) / 10 + ' Min.' : 'ohne Zeit');
       const cl = config.clef === 'treble' ? 'Violinschlüssel' : config.clef === 'bass' ? 'Bassschlüssel' : 'Beide Schlüssel';
       return cl + ' · ' + (config.duration ? Math.round(config.duration / 60 * 10) / 10 + ' Min.' : 'ohne Zeit');
     }
@@ -1703,6 +1803,296 @@
       document.getElementById('start-screen').classList.remove('hidden');
       updateStartSummary();
       renderProgressCard();
+    }
+
+    // ==================== AKKORDE ====================
+    const CH_LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'H'];
+    const CH_NAT = [0, 2, 4, 5, 7, 9, 11];
+    // Grundtöne: [Stufe des Buchstabens, Vorzeichen, Halbton 0-11]
+    const CH_ROOTS = { 'C': [0, 0, 0], 'C#': [0, 1, 1], 'D': [1, 0, 2], 'Eb': [2, -1, 3], 'E': [2, 0, 4], 'F': [3, 0, 5], 'F#': [3, 1, 6], 'G': [4, 0, 7], 'Ab': [5, -1, 8], 'A': [5, 0, 9], 'Bb': [6, -1, 10], 'H': [6, 0, 11] };
+    const CH_QUAL = {
+      dur:  { suffix: '',  semis: [0, 4, 7],     steps: [0, 2, 4],    label: 'Dur' },
+      moll: { suffix: 'm', semis: [0, 3, 7],     steps: [0, 2, 4],    label: 'Moll' },
+      dom7: { suffix: '7', semis: [0, 4, 7, 10], steps: [0, 2, 4, 6], label: 'Septakkord' }
+    };
+    const CH_FLAT_NAMES = ['Ces', 'Des', 'Es', 'Fes', 'Ges', 'As', 'B'];
+
+    function chToneName(li, acc) {
+      if (acc === 0) return CH_LETTERS[li];
+      if (acc === 1) return CH_LETTERS[li] + 'is';
+      if (acc === 2) return CH_LETTERS[li] + 'isis';
+      if (acc === -1) return CH_FLAT_NAMES[li];
+      return CH_LETTERS[li] + 'eses';
+    }
+
+    function makeChord(root, qual) {
+      const r = CH_ROOTS[root], q = CH_QUAL[qual];
+      const base = 60 + r[2];
+      const tones = q.semis.map((sm, i) => {
+        let li = (r[0] + q.steps[i]) % 7;
+        const pc = (r[2] + sm) % 12;
+        let acc = ((pc - CH_NAT[li] + 18) % 12) - 6;
+        // Für die Schüler:innen einfach halten: Eis → F, His → C, Fes → E, Ces → H
+        if (acc === 1 && (li === 2 || li === 6)) { li = (li + 1) % 7; acc = 0; }
+        else if (acc === -1 && (li === 3 || li === 0)) { li = (li + 6) % 7; acc = 0; }
+        return { li, acc, pc, midi: base + sm, name: chToneName(li, acc) };
+      });
+      return { sym: root + q.suffix, root, qual, tones, midi: tones.map(t => t.midi), pcs: tones.map(t => t.pc), names: tones.map(t => t.name) };
+    }
+
+    function chList(pairs) { return pairs.map(p => makeChord(p[0], p[1])); }
+    const CH_SONG_PAIRS = [['C', 'dur'], ['F', 'dur'], ['G', 'dur'], ['A', 'dur'], ['A', 'moll'], ['C', 'moll'], ['E', 'moll'], ['H', 'moll']];
+    const CH_SEV_PAIRS = CH_SONG_PAIRS.concat([['E', 'dom7'], ['G', 'dom7'], ['Ab', 'dom7']]);
+    const CH_ALL_PAIRS = [];
+    Object.keys(CH_ROOTS).forEach(r => CH_ALL_PAIRS.push([r, 'dur']));
+    Object.keys(CH_ROOTS).forEach(r => CH_ALL_PAIRS.push([r, 'moll']));
+    const CH_SETS = {
+      songs: { label: 'Akkorde der Lieder', short: 'Lieder', list: chList(CH_SONG_PAIRS), cols: 4, hint: 'C, F, G, A, Am, Cm, Em, Hm: die Akkorde von Himalaya, Shape of You, Havana und Hit the Road Jack.' },
+      sev:   { label: 'Lieder + Septakkorde', short: 'Lieder + Septakkorde', list: chList(CH_SEV_PAIRS), cols: 4, hint: 'Dazu die Septakkorde E7, G7 und Ab7 (aus Havana und Hit the Road Jack).' },
+      all:   { label: 'Alle Dur und Moll', short: 'Alle Dur/Moll', list: chList(CH_ALL_PAIRS), cols: 6, hint: 'Alle 12 Dur- und alle 12 Moll-Akkorde (für Fortgeschrittene).' }
+    };
+    const CH_TASKS = {
+      name2keys:  { label: 'Name → Tasten', hint: 'Der Akkordname steht da. Drücke alle Töne des Akkords auf der Klaviatur (in beliebiger Oktave).' },
+      tones2name: { label: 'Töne → Name', hint: 'Drei oder vier Töne stehen da. Wähle den passenden Akkordnamen.' },
+      staff2name: { label: 'Notenbild → Name', hint: 'Der Akkord steht im Notensystem (Violinschlüssel). Wähle den passenden Akkordnamen.' }
+    };
+    const chordState = { cur: null, sel: [], last: null };
+
+    function playChord(c) {
+      if (!c) return;
+      c.midi.forEach(m => playMidiTone(m, 0.9, 0.6));
+    }
+
+    function chSegStyle(ids, activeId) {
+      ids.forEach(id => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        const on = id === activeId;
+        btn.classList.toggle('bg-indigo-600', on);
+        btn.classList.toggle('text-white', on);
+        btn.classList.toggle('border-indigo-600', on);
+        btn.classList.toggle('bg-white', !on);
+        btn.classList.toggle('text-slate-700', !on);
+        btn.classList.toggle('border-slate-200', !on);
+      });
+    }
+
+    function setMode(m) {
+      config.mode = m;
+      chSegStyle(['start-mode-notes', 'start-mode-chords'], 'start-mode-' + m);
+      const chords = m === 'chords';
+      document.getElementById('chord-options').classList.toggle('hidden', !chords);
+      document.getElementById('input-mode-block').classList.toggle('hidden', chords);
+      document.getElementById('btn-worksheet').classList.toggle('hidden', chords);
+      updateStartSummary();
+      renderProgressCard();
+    }
+    function setChordTask(t) {
+      config.chordTask = t;
+      chSegStyle(['start-ctask-name2keys', 'start-ctask-tones2name', 'start-ctask-staff2name'], 'start-ctask-' + t);
+      document.getElementById('chord-task-hint').textContent = CH_TASKS[t].hint;
+      updateStartSummary();
+      renderProgressCard();
+    }
+    function setChordSet(k) {
+      config.chordSet = k;
+      chSegStyle(['start-cset-songs', 'start-cset-sev', 'start-cset-all'], 'start-cset-' + k);
+      document.getElementById('chord-set-hint').textContent = CH_SETS[k].hint;
+      updateStartSummary();
+      renderProgressCard();
+    }
+
+    // Sichtbarkeit im Training (wird von applyInputVisibility aufgerufen)
+    function applyChordVisibility() {
+      const cc = document.getElementById('chord-buttons-container');
+      if (config.mode !== 'chords') { cc.classList.add('hidden'); return; }
+      cc.classList.remove('hidden');
+      document.getElementById('input-buttons-container').classList.add('hidden');
+      document.getElementById('sharp-buttons-row').classList.add('hidden');
+      document.getElementById('flat-buttons-row').classList.add('hidden');
+      document.getElementById('input-piano-container').classList.toggle('hidden', config.chordTask !== 'name2keys');
+      buildChordInput();
+    }
+
+    function buildChordInput() {
+      const cc = document.getElementById('chord-buttons-container');
+      if (config.chordTask === 'name2keys') {
+        cc.innerHTML = '<div class="ak-panel"><span id="ak-sel"></span><button type="button" onclick="clearChordSel()" class="ak-btn" style="padding:.5rem .9rem;font-size:.85rem">Löschen</button></div>';
+        updateChordSelText();
+      } else {
+        const set = CH_SETS[config.chordSet];
+        cc.innerHTML = '<div class="ak-grid" style="grid-template-columns:repeat(' + set.cols + ',1fr)">' +
+          set.list.map(c => '<button type="button" class="ak-btn" onclick="onChordName(\'' + c.sym + '\', this)">' + c.sym + '</button>').join('') + '</div>';
+      }
+    }
+
+    const CH_PC_NAMES = ['C', 'Cis', 'D', 'Es', 'E', 'F', 'Fis', 'G', 'As', 'A', 'B', 'H'];
+    function updateChordSelText() {
+      const el = document.getElementById('ak-sel');
+      if (!el || !chordState.cur) return;
+      const names = chordState.sel.map(pc => CH_PC_NAMES[pc]);
+      el.innerHTML = 'Gewählt (' + chordState.sel.length + ' von ' + chordState.cur.pcs.length + '): <strong>' + (names.length ? names.join(' – ') : '–') + '</strong>';
+    }
+    function paintChordKeys() {
+      document.querySelectorAll('#piano-wrapper [data-midi]').forEach(b => {
+        b.classList.toggle('chord-sel', chordState.sel.indexOf(+b.dataset.midi % 12) !== -1);
+      });
+    }
+    function clearChordSel() {
+      chordState.sel = [];
+      paintChordKeys();
+      updateChordSelText();
+    }
+
+    function generateNextChord() {
+      const list = CH_SETS[config.chordSet].list;
+      let c, k = 0;
+      do { c = list[Math.floor(Math.random() * list.length)]; k++; } while (list.length > 1 && c.sym === chordState.last && k < 30);
+      chordState.last = c.sym;
+      chordState.cur = c;
+      chordState.sel = [];
+      state.currentNote = null;
+
+      document.getElementById('badge-clef').textContent = 'Akkorde · ' + CH_TASKS[config.chordTask].label;
+      const svg = document.getElementById('staff-svg');
+      if (config.chordTask === 'name2keys') {
+        svg.innerHTML = '<text x="180" y="112" font-size="84" font-weight="800" text-anchor="middle" fill="#0f172a">' + c.sym + '</text>' +
+          '<text x="180" y="158" font-size="15" text-anchor="middle" fill="#64748b">Drücke die ' + c.pcs.length + ' Töne des Akkords</text>';
+        paintChordKeys();
+        updateChordSelText();
+      } else if (config.chordTask === 'tones2name') {
+        svg.innerHTML = '<text x="180" y="108" font-size="' + (c.names.length > 3 ? 40 : 46) + '" font-weight="800" text-anchor="middle" fill="#0f172a">' + c.names.join(' – ') + '</text>' +
+          '<text x="180" y="156" font-size="15" text-anchor="middle" fill="#64748b">Welcher Akkord ist das?</text>';
+        playChord(c);
+      } else {
+        svg.innerHTML = staffChordInner(c);
+        playChord(c);
+      }
+    }
+
+    // Notenbild eines Akkords (Violinschlüssel, ganze Noten)
+    function staffChordInner(c) {
+      const ls = 18, top = 55, bot = top + 4 * ls;
+      let h = '';
+      for (let i = 0; i < 5; i++) {
+        const y = top + i * ls;
+        h += '<line x1="40" y1="' + y + '" x2="320" y2="' + y + '" stroke="#334155" stroke-width="1.8" />';
+      }
+      h += '<text x="52" y="121" font-size="96" font-family="serif" fill="#0f172a">𝄞</text>';
+      const x = 205;
+      const notes = c.tones.map(t => {
+        const nat = t.midi - t.acc;
+        const oct = Math.floor(nat / 12) - 1;
+        const step = oct * 7 + t.li - 29;
+        return { step, acc: t.acc, y: bot - (step - 1) * (ls / 2) };
+      });
+      const ledgers = new Set();
+      notes.forEach(n => {
+        for (let s = -1; s >= n.step; s -= 2) ledgers.add(s);
+        for (let s = 11; s <= n.step; s += 2) ledgers.add(s);
+      });
+      ledgers.forEach(s => {
+        const ly = bot - (s - 1) * (ls / 2);
+        h += '<line x1="' + (x - 22) + '" y1="' + ly + '" x2="' + (x + 22) + '" y2="' + ly + '" stroke="#0f172a" stroke-width="2" />';
+      });
+      let j = 0;
+      notes.slice().sort((a, b) => b.step - a.step).forEach(n => {
+        if (n.acc !== 0) {
+          const ax = x - 36 - (j % 2) * 20;
+          j++;
+          h += '<text x="' + ax + '" y="' + (n.y + (n.acc > 0 ? 9 : 7)) + '" font-size="28" font-weight="bold" fill="#0f172a">' + (n.acc > 0 ? '♯' : '♭') + '</text>';
+        }
+      });
+      // Benachbarte Töne (Sekunde) nebeneinander statt übereinander zeichnen
+      const asc = notes.slice().sort((a, b) => a.step - b.step);
+      asc.forEach((n, i) => { n.dx = (i > 0 && n.step - asc[i - 1].step === 1 && !asc[i - 1].dx) ? 22 : 0; });
+      notes.forEach(n => {
+        h += '<ellipse cx="' + (x + n.dx) + '" cy="' + n.y + '" rx="12" ry="8.5" transform="rotate(-16 ' + (x + n.dx) + ' ' + n.y + ')" fill="#fff" stroke="#0f172a" stroke-width="2.6" />';
+      });
+      return h;
+    }
+
+    // Antwort auswerten (gleiche Punkte, Zeit und Rückmeldung wie bei den Noten)
+    function chordResult(isCorrect, el) {
+      const answered = chordState.cur;
+      state.totalAttempts++;
+      const feedbackEl = document.getElementById('feedback-banner');
+      const cardEl = document.getElementById('staff-card');
+      const desc = answered.sym;
+      clearTimeout(state.feedbackTimeout);
+      cardEl.classList.remove('border-emerald-500', 'bg-emerald-50/40', 'border-rose-500', 'bg-rose-50/40', 'animate-shake');
+      flashElement(el, isCorrect);
+
+      if (isCorrect) {
+        state.correctCount++;
+        updateStatsUI();
+        if (config.chordTask === 'name2keys') playChord(answered);
+        generateNextChord();
+        feedbackEl.innerHTML = '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">✓ Richtig (' + desc + ')</span>';
+        cardEl.classList.add('border-emerald-500', 'bg-emerald-50/40');
+        state.feedbackTimeout = setTimeout(() => {
+          cardEl.classList.remove('border-emerald-500', 'bg-emerald-50/40');
+          feedbackEl.innerHTML = '';
+        }, 900);
+      } else {
+        updateStatsUI();
+        if (config.wrongBehavior === 'skip') {
+          generateNextChord();
+          feedbackEl.innerHTML = '<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">✗ Falsch – richtig war ' + desc + '</span>';
+          void cardEl.offsetWidth;
+          cardEl.classList.add('animate-shake', 'border-rose-500', 'bg-rose-50/40');
+          state.feedbackTimeout = setTimeout(() => {
+            cardEl.classList.remove('border-rose-500', 'bg-rose-50/40');
+            feedbackEl.innerHTML = '';
+          }, 1400);
+        } else {
+          if (config.chordTask === 'name2keys') clearChordSel();
+          feedbackEl.innerHTML = '<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">✗ Falsch – nochmals versuchen</span>';
+          void cardEl.offsetWidth;
+          cardEl.classList.add('animate-shake', 'border-rose-500', 'bg-rose-50/40');
+          state.feedbackTimeout = setTimeout(() => {
+            cardEl.classList.remove('border-rose-500', 'bg-rose-50/40');
+          }, 700);
+        }
+      }
+    }
+
+    function onChordKey(midi, el) {
+      if (!state.isRunning || !chordState.cur || config.chordTask !== 'name2keys') return;
+      const pc = midi % 12;
+      const i = chordState.sel.indexOf(pc);
+      if (i !== -1) {
+        chordState.sel.splice(i, 1);
+      } else {
+        chordState.sel.push(pc);
+        playMidiTone(midi, 0.5, 0.8);
+      }
+      paintChordKeys();
+      updateChordSelText();
+      if (chordState.sel.length === chordState.cur.pcs.length) {
+        const ok = chordState.cur.pcs.every(p => chordState.sel.indexOf(p) !== -1);
+        chordResult(ok, null);
+      }
+    }
+
+    function onChordName(sym, el) {
+      if (!state.isRunning || !chordState.cur) return;
+      chordResult(sym === chordState.cur.sym, el);
+    }
+
+    // Theorie: Akkorde der Lieder
+    const CH_SONGS_OF = { 'G': 'Himalaya, Shape of You', 'Hm': 'Himalaya, Shape of You', 'Em': 'Himalaya, Shape of You', 'C': 'Himalaya', 'A': 'Shape of You', 'Am': 'Havana', 'F': 'Havana', 'E7': 'Havana', 'Cm': 'Hit the Road Jack', 'Ab7': 'Hit the Road Jack', 'G7': 'Hit the Road Jack' };
+    let chTheoryList = [];
+    function renderChordTheory() {
+      const box = document.getElementById('chord-theory-container');
+      if (!box) return;
+      chTheoryList = CH_SETS.sev.list.slice().sort((a, b) => (a.qual === 'dom7') - (b.qual === 'dom7'));
+      box.innerHTML = chTheoryList.map((c, i) =>
+        '<div class="ak-card"><div style="font-size:1.5rem;font-weight:800;color:#0f172a">' + c.sym + ' <span style="font-size:.7rem;font-weight:600;color:#64748b">' + CH_QUAL[c.qual].label + '</span></div>' +
+        '<svg viewBox="30 22 300 140" style="width:100%;height:92px;display:block">' + staffChordInner(c) + '</svg>' +
+        '<div style="font-size:.85rem;font-weight:700;color:#334155">' + c.names.join(' – ') + '</div>' +
+        '<div style="font-size:.7rem;color:#64748b;margin:.15rem 0 .35rem">' + (CH_SONGS_OF[c.sym] || '') + '</div>' +
+        '<button type="button" class="ak-btn" style="padding:.35rem .8rem;font-size:.8rem" onclick="playChord(chTheoryList[' + i + '])">🔊 hören</button></div>').join('');
     }
 
     // ==================== EINSTELLUNGEN ====================
@@ -1798,6 +2188,10 @@
       selectAccidental(config.accidental);
       selectWrongBehavior(config.wrongBehavior);
       setInputMode(config.inputMode);
+      setMode(config.mode);
+      setChordTask(config.chordTask);
+      setChordSet(config.chordSet);
+      renderChordTheory();
       renderPiano();
       renderReferenceScales();
       renderEnharmonicCards();
@@ -1807,7 +2201,7 @@
   </script>
 <script>
 /* Feedback: öffnet das anonyme Tally-Formular (App, Version und Gerät werden mitgegeben, keine Personendaten) */
-function openAppFeedback(){var q=new URLSearchParams({app:'notentrainer',version:'2.4',geraet:(navigator.userAgent||'').slice(0,120)});window.open('https://tally.so/r/GeR9re?'+q.toString(),'_blank','noopener');}
+function openAppFeedback(){var q=new URLSearchParams({app:'notentrainer',version:'2.5',geraet:(navigator.userAgent||'').slice(0,120)});window.open('https://tally.so/r/GeR9re?'+q.toString(),'_blank','noopener');}
 
 /* ===== Zurück-Geste (Handy): ein Schritt zurück statt App schliessen ===== */
 (function(){
