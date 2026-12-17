@@ -1,7 +1,7 @@
-// Service Worker Notentrainer (Version 2.5): macht die App installierbar UND offline nutzbar.
+// Service Worker Notentrainer (Version 2.6): macht die App installierbar UND offline nutzbar.
 // Strategie: zuerst Netz (immer frische Version, wenn online), bei Ausfall oder langsamem Netz (4 s) der Zwischenspeicher.
 // Beim Erhöhen der App-Version hier VERSION mitändern, damit der Update-Hinweis erscheint.
-const VERSION = '2.5';
+const VERSION = '2.6';
 const CACHE = 'notentrainer-' + VERSION;
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/favicon-32.png', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png', 'tailwind.css'];
 const SCOPE = self.registration.scope;
